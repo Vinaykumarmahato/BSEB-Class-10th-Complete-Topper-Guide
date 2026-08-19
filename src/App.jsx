@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Book, Calculator, TestTube, Globe, Languages, Menu, X, Check, XCircle, Clock, Trophy, Map, Brain, Award } from 'lucide-react';
+import { BookOpen, Book, Calculator, TestTube, Globe, Languages, Menu, X, Check, XCircle, Clock, Trophy, Map, Brain, Award, PlayCircle, FileText, Download, ExternalLink, Video, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Navbar = () => {
@@ -356,14 +356,118 @@ const AlertBanner = () => (
   </div>
 );
 
-const SubjectCard = ({ icon: Icon, title, subtitle, color, content }) => {
+const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) => {
+  if (!isOpen) return null;
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col border-t-8"
+          style={{ borderColor: color }}
+        >
+          {/* Modal Header */}
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+            <div className="flex items-center gap-3">
+              <div 
+                className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-md"
+                style={{ backgroundColor: color }}
+              >
+                {type === 'video' ? <Video size={24} /> : <FileText size={24} />}
+              </div>
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block mb-1" style={{ backgroundColor: `${color}15`, color }}>
+                  {type === 'video' ? '🎥 Video Lectures' : '📄 Topper Notes & PDFs'}
+                </span>
+                <h3 className="text-xl font-bold text-gray-900">{subjectTitle}</h3>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="w-10 h-10 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Modal Content / List */}
+          <div className="p-6 overflow-y-auto space-y-4 flex-1">
+            <p className="text-sm text-gray-600 mb-2">
+              {type === 'video' 
+                ? 'BSEB Class 10th के लिए Best Curated One-Shot Video Lectures:' 
+                : 'BSEB Class 10th Topper Handwritten Notes & Formula Sheets:'}
+            </p>
+
+            {items && items.map((item, idx) => (
+              <div 
+                key={idx} 
+                className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-gray-100 group-hover:bg-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs shrink-0 mt-0.5">
+                    {idx + 1}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-gray-900 text-sm sm:text-base group-hover:text-primary transition-colors">
+                      {item.title}
+                    </h4>
+                    <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                    <span className="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                      {item.badge}
+                    </span>
+                  </div>
+                </div>
+
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-105 shrink-0"
+                  style={{ backgroundColor: color }}
+                >
+                  {type === 'video' ? (
+                    <>
+                      <PlayCircle size={16} />
+                      <span>Watch Lecture</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download size={16} />
+                      <span>Download PDF</span>
+                    </>
+                  )}
+                  <ExternalLink size={12} className="opacity-80" />
+                </a>
+              </div>
+            ))}
+          </div>
+
+          {/* Modal Footer */}
+          <div className="p-4 border-t border-gray-100 bg-gray-50 text-center flex items-center justify-between px-6">
+            <span className="text-xs text-gray-500 font-medium">BSEB 2026 Topper Study Material 🎯</span>
+            <button
+              onClick={onClose}
+              className="text-xs font-bold text-gray-600 hover:text-gray-900 cursor-pointer"
+            >
+              बंद करें
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};
+
+const SubjectCard = ({ icon: Icon, title, subtitle, color, content, videoData, notesData, onOpenModal }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <motion.div 
       layout
-      onClick={() => setIsOpen(!isOpen)}
-      className={`bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl transition-all duration-300 cursor-pointer border-t-4 relative overflow-hidden group`}
+      className={`bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl transition-all duration-300 border-t-4 relative overflow-hidden group`}
       style={{ borderColor: color }}
     >
       <motion.div layout className="flex items-center justify-between gap-4 mb-2">
@@ -378,17 +482,39 @@ const SubjectCard = ({ icon: Icon, title, subtitle, color, content }) => {
         </div>
       </motion.div>
 
-      {/* CLICK ME BADGE */}
-      <motion.div layout className="flex justify-end mt-3 border-b border-gray-100 pb-2">
-        <span 
-          className="text-xs font-bold px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm transition-all"
+      {/* 3 ACTION BUTTONS: Strategy, Video Lecture, Notes */}
+      <motion.div layout className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-gray-100">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style={{ 
             backgroundColor: isOpen ? '#f3f4f6' : color, 
-            color: isOpen ? '#4b5563' : '#ffffff',
+            color: isOpen ? '#374151' : '#ffffff',
           }}
         >
-          {isOpen ? 'बंद करें ✖' : 'Strategy देखें 👇'}
-        </span>
+          {isOpen ? 'Strategy बंद करें ✖' : 'Strategy देखें 👇'}
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenModal('video', title, color, videoData)}
+            className="text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition-all flex items-center gap-1 shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <PlayCircle size={14} />
+            <span>Video Lecture</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenModal('notes', title, color, notesData)}
+            className="text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white border border-blue-200 transition-all flex items-center gap-1 shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <FileText size={14} />
+            <span>Notes</span>
+          </button>
+        </div>
       </motion.div>
 
       <AnimatePresence>
@@ -422,12 +548,44 @@ const SubjectCard = ({ icon: Icon, title, subtitle, color, content }) => {
 };
 
 const Subjects = () => {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    type: 'video',
+    subjectTitle: '',
+    color: '#d32f2f',
+    items: [],
+  });
+
+  const handleOpenModal = (type, subjectTitle, color, items) => {
+    setModalState({
+      isOpen: true,
+      type,
+      subjectTitle,
+      color,
+      items: items || [],
+    });
+  };
+
+  const handleCloseModal = () => {
+    setModalState(prev => ({ ...prev, isOpen: false }));
+  };
+
   const subjectsData = [
     {
       title: 'हिंदी (Hindi)',
       subtitle: '100 में 100 लाने का Subject',
       icon: BookOpen,
       color: '#d32f2f',
+      videoData: [
+        { title: 'गोधूलि भाग-2 Complete One-Shot', desc: 'सभी गद्य एवं पद्य पाठों का संपूर्ण भावार्थ एवं व्याख्या', badge: 'Full Marathon ⏱️ 3.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+hindi+godhuli+one+shot' },
+        { title: 'वर्णिका भाग-2 All 5 Stories Explained', desc: 'दही वाली मंगम्मा, ढाते विश्वास, माँ, नगर, धरती कब तक घूमेगी', badge: 'Story Special ⏱️ 1.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+varnika+all+chapters' },
+        { title: 'हिंदी व्याकरण (Grammar) 50 Marks Special', desc: 'संधि, समास, उपसर्ग, प्रत्यय, मुहावरे और पर्यायवाची शब्द', badge: '50/50 VVI ⏱️ 2h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+hindi+vyakaran+complete' }
+      ],
+      notesData: [
+        { title: 'गोधूलि भाग-2 Topper Handwritten Notes', desc: 'हर पाठ का संक्षिप्त सारांश, लेखक परिचय एवं महत्वपूर्ण प्रश्न', badge: 'Handwritten PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+hindi+topper+handwritten+notes+pdf' },
+        { title: 'वर्णिका भाग-2 Summary & Question Bank', desc: 'पाँचों कहानियों के मुख्य पात्र और बोर्ड मॉडल उत्तर', badge: 'Chapterwise PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+varnika+notes+pdf' },
+        { title: 'हिंदी व्याकरण Formula & Trick Sheet', desc: 'संधि-समास पहचानने के 10 Golden Tricks और निबंध फॉर्मेट', badge: 'Cheat Sheet 📄', link: 'https://www.google.com/search?q=bseb+class+10+hindi+vyakaran+trick+sheet+pdf' }
+      ],
       content: [
         { 
           strategy: 'हर पाठ का भावार्थ खुद की भाषा में लिखो', 
@@ -448,6 +606,16 @@ const Subjects = () => {
       subtitle: 'हिंदी Medium का सबसे बड़ा Battleground',
       icon: Languages,
       color: '#1976d2',
+      videoData: [
+        { title: 'Panorama Part 2 All Chapters Summary', desc: 'The Pace for Living, Me and the Ecology Bit, Gillu etc.', badge: 'All Chapters ⏱️ 3h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+english+panorama+one+shot' },
+        { title: 'English Grammar (Tenses, Voice, Narration)', desc: 'Direct-Indirect, Active-Passive & Subject-Verb Agreement', badge: 'Grammar Masterclass ⏱️ 2.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+english+grammar+complete' },
+        { title: 'Letter, Application & Paragraph Writing', desc: 'Exam में 100% सही फॉर्मेट कैसे लिखें — Full Marks Guide', badge: 'Writing Skills ⏱️ 1h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+english+letter+and+paragraph+writing' }
+      ],
+      notesData: [
+        { title: 'Panorama Part 2 Chapterwise Notes & Word Meaning', desc: 'हिंदी अनुवाद सहित सभी अध्यायों के शॉर्ट और लॉन्ग प्रश्न', badge: 'Handwritten PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+english+panorama+notes+pdf' },
+        { title: 'English Grammar Formula & Rules Cheat Sheet', desc: 'Tenses और Voice के सभी नियम 1 पेज में', badge: 'Formula Sheet 📄', link: 'https://www.google.com/search?q=bseb+class+10+english+grammar+cheat+sheet+pdf' },
+        { title: 'Top 20 BSEB Repeated English Questions', desc: 'पिछले 5 सालों के सबसे ज्यादा पूछे गए प्रश्न और मॉडल उत्तर', badge: 'PYQ Bank 📄', link: 'https://www.google.com/search?q=bseb+class+10+english+pyq+solutions+pdf' }
+      ],
       content: [
         { 
           strategy: 'Grammar रोज़ practice करो (Tenses पहले)', 
@@ -468,6 +636,16 @@ const Subjects = () => {
       subtitle: 'यहाँ एक भी Mark नहीं जाना चाहिए',
       icon: Calculator,
       color: '#2e7d32',
+      videoData: [
+        { title: 'त्रिकोणमिति (Trigonometry) Full Concept & PYQs', desc: 'सभी सूत्र, सिद्ध करने वाले प्रश्न और ऊँचाई एवं दूरी (Height & Distance)', badge: '20 Marks Special ⏱️ 3h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+math+trigonometry+one+shot' },
+        { title: 'द्विघात समीकरण, A.P. & निर्देशांक ज्यामिति', desc: 'Quadratic Equations, Arithmetic Progression & Coordinate Geometry', badge: 'Algebra One-Shot ⏱️ 2.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+math+algebra+one+shot' },
+        { title: 'प्रमेय (Theorems) & Geometry Construction', desc: 'थेल्स प्रमेय, पाइथागोरस प्रमेय और रचना (Construction 5 Marks)', badge: 'Guaranteed 5 Marks ⏱️ 2h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+math+theorems+and+construction' }
+      ],
+      notesData: [
+        { title: 'Class 10th Math All Formulas Book (PDF)', desc: 'अध्याय 1 से 15 तक के सभी महत्वपूर्ण गणितीय सूत्र', badge: 'Formula Book 📄', link: 'https://www.google.com/search?q=bseb+class+10+math+formula+book+pdf' },
+        { title: '5-Year BSEB Math PYQ with Step Marking', desc: 'स्टेप-वाइज हल किए गए 5 साल के बोर्ड पेपर्स', badge: 'Topper Solutions 📄', link: 'https://www.google.com/search?q=bseb+class+10+math+pyq+solutions+pdf' },
+        { title: 'Top 100 Objective Questions with Solution Tricks', desc: 'OMR में 50 में से 50 स्कोर करने के लिए स्पेशल प्रश्न बैंक', badge: 'OMR Trick Sheet 📄', link: 'https://www.google.com/search?q=bseb+class+10+math+objective+vvi+pdf' }
+      ],
       content: [
         { 
           strategy: 'Objective Section (50 Marks) — Rough Work', 
@@ -488,6 +666,16 @@ const Subjects = () => {
       subtitle: 'Physics, Chemistry, Biology',
       icon: TestTube,
       color: '#7b1fa2',
+      videoData: [
+        { title: 'Physics: प्रकाश का परावर्तन & विद्युत One-Shot', desc: 'Reflection, Refraction, Electricity & Magnetic Effects', badge: 'Physics Marathon ⏱️ 3h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+physics+complete+one+shot' },
+        { title: 'Chemistry: रासायनिक अभिक्रियाएँ, अम्ल-क्षार & धातु', desc: 'Chemical Reactions, Acids Bases & Metals Non-metals', badge: 'Chemistry Special ⏱️ 2.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+chemistry+one+shot' },
+        { title: 'Biology: जैव प्रक्रम & नियंत्रण समन्वय Diagrams', desc: 'Human Heart, Kidney, Brain & Reproductive System Diagrams', badge: 'Bio Diagrams ⏱️ 2h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+biology+diagrams+and+one+shot' }
+      ],
+      notesData: [
+        { title: 'Science Complete Handwritten Topper Notes (Phy, Chem, Bio)', desc: 'रंग-बिरंगे चित्रों और सरल भाषा में पूरे विज्ञान के नोट्स', badge: 'Handwritten PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+science+topper+handwritten+notes+pdf' },
+        { title: 'All Important Scientific Diagrams Collection', desc: 'मानव हृदय, नेफ्रॉन, पाचन तंत्र, मस्तिष्क आदि के नामांकित चित्र', badge: 'Diagrams PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+science+important+diagrams+pdf' },
+        { title: 'Chemical Equations Balancing & Formulas Sheet', desc: 'सभी महत्वपूर्ण रासायनिक अभिक्रियाएँ और सूत्र संग्रह', badge: 'Chemistry Sheet 📄', link: 'https://www.google.com/search?q=bseb+class+10+chemical+equations+sheet+pdf' }
+      ],
       content: [
         { 
           strategy: 'Physics: Formula + Diagram दोनों लिखो', 
@@ -508,6 +696,16 @@ const Subjects = () => {
       subtitle: 'History, Geo, Pol. Sci, Eco',
       icon: Globe,
       color: '#e65100',
+      videoData: [
+        { title: 'History: यूरोप में राष्ट्रवाद & भारत में राष्ट्रवाद', desc: 'Nationalism in Europe & India, Press & Culture Complete', badge: 'History One-Shot ⏱️ 3h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+history+one+shot' },
+        { title: 'Geography: भारत संसाधन एवं उपयोग + Map Work', desc: 'Resource & Development, Agriculture, Minerals & Map Pointing', badge: 'Geo & Map ⏱️ 2.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+geography+and+map+one+shot' },
+        { title: 'Pol. Science & Economics Complete Revision', desc: 'लोकतंत्र में सत्ता की साझेदारी, अर्थव्यवस्था एवं साख', badge: 'Civics & Eco ⏱️ 2h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+civics+and+economics+one+shot' }
+      ],
+      notesData: [
+        { title: 'SST Complete 4-in-1 Handwritten Topper Notes', desc: 'इतिहास, भूगोल, नागरिक शास्त्र और अर्थशास्त्र के संपूर्ण नोट्स', badge: 'Full Notes PDF 📄', link: 'https://www.google.com/search?q=bseb+class+10+sst+topper+handwritten+notes+pdf' },
+        { title: 'Bihar Board 10th SST Important Dates & Timeline', desc: 'इतिहास की सभी महत्वपूर्ण तिथियाँ और आंदोलन एक सूची में', badge: 'Timeline Sheet 📄', link: 'https://www.google.com/search?q=bseb+class+10+history+dates+timeline+pdf' },
+        { title: 'BSEB 10th Map Marking Special Guide (PDF)', desc: 'बोर्ड परीक्षा में पूछे जाने वाले सभी प्रमुख नक्शा प्रश्न', badge: 'Map Guide 📄', link: 'https://www.google.com/search?q=bseb+class+10+sst+map+work+pdf' }
+      ],
       content: [
         { 
           strategy: 'History में Chronological Order में लिखो', 
@@ -528,6 +726,16 @@ const Subjects = () => {
       subtitle: 'Bonus Marks की Machine',
       icon: Book,
       color: '#00796b',
+      videoData: [
+        { title: 'पीयूषम् भाग-2 All 14 Chapters Translation', desc: 'मंगलम्, पाटलिपुत्रवैभवम्, आलसकथा, नीतिश्लोकाः आदि का संपूर्ण हिंदी अनुवाद', badge: 'All 14 Chapters ⏱️ 3h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+sanskrit+piyusham+one+shot' },
+        { title: 'संस्कृत व्याकरण: कारक, प्रत्यय एवं संधि-विच्छेद', desc: 'संस्कृत व्याकरण के 50 ऑब्जेक्टिव प्रश्न हल करने की ट्रिक्स', badge: 'Grammar Marathon ⏱️ 2h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+sanskrit+vyakaran+complete' },
+        { title: 'संस्कृत अनुच्छेद (निबंध) एवं पत्र लेखन Format', desc: 'गंगा नदी, अस्माकं विद्यालय, अनुशासनम् आदि पर निबंध', badge: 'Letter & Essay ⏱️ 1.5h', link: 'https://www.youtube.com/results?search_query=bseb+class+10+sanskrit+patra+and+anuchhed+lekhan' }
+      ],
+      notesData: [
+        { title: 'पीयूषम् भाग-2 संपूर्ण हिंदी अर्थ एवं प्रश्न-उत्तर PDF', desc: 'सभी 14 पाठों के श्लोकार्थ और बोर्ड मॉडल उत्तर', badge: 'Textbook Guide 📄', link: 'https://www.google.com/search?q=bseb+class+10+sanskrit+piyusham+notes+pdf' },
+        { title: 'संस्कृत व्याकरण एवं शब्द रूप चार्ट (PDF)', desc: 'बालक, लता, फल, मुनि, अस्मद्, युष्मद् शब्द रूप और धातु रूप चार्ट', badge: 'Grammar Chart 📄', link: 'https://www.google.com/search?q=bseb+class+10+sanskrit+shabd+roop+dhatu+roop+pdf' },
+        { title: 'Top 50 Sanskrit Objective VVI Questions', desc: 'बोर्ड परीक्षा के लिए सबसे महत्वपूर्ण 50 वस्तुनिष्ठ प्रश्न', badge: 'Objective Bank 📄', link: 'https://www.google.com/search?q=bseb+class+10+sanskrit+objective+questions+pdf' }
+      ],
       content: [
         { 
           strategy: 'Grammar + Shlok दोनों याद करो', 
@@ -547,14 +755,30 @@ const Subjects = () => {
         <div className="text-center mb-16">
           <span className="text-sm font-bold text-accent uppercase tracking-wider bg-accent/10 px-4 py-1.5 rounded-full inline-block mb-3">Subject Wise Guide</span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">📚 हर Subject की Deep Strategy</h2>
-          <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">किसी भी Subject कार्ड पर क्लिक करें और देखें Exam में Topper की तरह लिखने के Real Examples</p>
+          <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
+            Strategy, Video Lectures और Handwritten Notes — हर Subject की पूरी तैयारी अब एक ही जगह पर!
+          </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
           {subjectsData.map((subj, idx) => (
-            <SubjectCard key={idx} {...subj} />
+            <SubjectCard 
+              key={idx} 
+              {...subj} 
+              onOpenModal={handleOpenModal}
+            />
           ))}
         </div>
       </div>
+
+      {/* Interactive Video Lectures & Notes Modal */}
+      <ResourceModal 
+        isOpen={modalState.isOpen}
+        onClose={handleCloseModal}
+        type={modalState.type}
+        subjectTitle={modalState.subjectTitle}
+        color={modalState.color}
+        items={modalState.items}
+      />
     </section>
   );
 };
