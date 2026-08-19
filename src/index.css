@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-body bg-gray-50 text-gray-900;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+.glass-card {
+  @apply bg-white/10 backdrop-blur-md border border-white/20;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+@keyframes floatMedium {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(-5deg); }
+}
+
+@keyframes floatFast {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-20px) scale(1.1); }
+}
+
+.float-slow { animation: floatSlow 4s ease-in-out infinite; }
+.float-medium { animation: floatMedium 2.5s ease-in-out infinite; }
+.float-fast { animation: floatFast 1.8s ease-in-out infinite; }
+
+
+@keyframes scan {
+  0%   { top: -2px; opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(1); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+}
+
+.animate-scan {
+  animation: scan 8s linear infinite;
+  will-change: top, opacity;
+}
+
+.animate-orb-1 {
+  animation: orbPulse 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-2 {
+  animation: orbPulse 8s ease-in-out infinite;
+  animation-delay: 2s;
+  will-change: transform;
+}
+
+.animate-orb-3 {
+  animation: orbPulse 10s ease-in-out infinite;
+  animation-delay: 4s;
+  will-change: transform;
+}
+
+.animate-spin-slow {
+  animation: spin 25s linear infinite;
+  will-change: transform;
+}
+
+.animate-spin-slow-reverse {
+  animation: spin 30s linear infinite reverse;
+  will-change: transform;
+}
+
+.hero-grid-overlay {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 38px,
+    rgba(255,255,255,0.03) 38px,
+    rgba(255,255,255,0.03) 40px
+  );
+}
+
+.hero-gradient-base {
+  background: linear-gradient(135deg, #0a0a2e 0%, #1a0545 25%, #2d0b6b 50%, #1a0c4f 75%, #0d1b4b 100%);
+}
+
+/* ==================================================
+   HERO CHARACTER & FADE BLEND CSS
+================================================== */
+
+.hero-character-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+.hero-character-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -20%;
+  right: -20%;
+  height: 120px;
+  background: linear-gradient(
+    to top,
+    #0a0a2e 0%,       
+    rgba(26, 5, 69, 0.4) 40%,      
+    transparent 100%  
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-character-img {
+  height: 94vh;
+  max-height: 800px;
+  min-height: 440px;
+  width: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  position: relative;
+  z-index: 1;
+  transform: scale(1.14) translateY(-22px);
+
+  /* Subtle bottom fade so no hard cut line */
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 4%, rgba(0, 0, 0, 0.85) 15%, black 28%);
+  mask-image: linear-gradient(to top, transparent 0%, transparent 4%, rgba(0, 0, 0, 0.85) 15%, black 28%);
+
+  /* Bright vibrant ambient blue backlight with clean crisp drop shadow */
+  filter: 
+    drop-shadow(0 15px 25px rgba(0,0,0,0.5))
+    drop-shadow(0 0 45px rgba(59, 130, 246, 0.45));
+
+  /* Smooth load */
+  transition: opacity 0.5s ease;
+
+  /* Subtle float animation */
+  animation: heroFloat 5s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%   { transform: scale(1.14) translateY(-22px); }
+  50%  { transform: scale(1.14) translateY(-34px); }
+  100% { transform: scale(1.14) translateY(-22px); }
+}
+
+/* Floating Elements around Character */
+.float-el {
+  position: absolute;
+  font-size: 30px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.float-1 {
+  top: 8%;
+  left: 4%;
+  animation: floatEl 3.5s ease-in-out infinite;
+}
+
+.float-2 {
+  top: 4%;
+  right: 8%;
+  animation: floatEl 4.5s ease-in-out 1s infinite;
+}
+
+.float-3 {
+  bottom: 12%;
+  right: 14%;
+  animation: floatEl 4s ease-in-out 0.5s infinite;
+}
+
+@keyframes floatEl {
+  0%   { transform: translateY(0) rotate(0deg); }
+  50%  { transform: translateY(-10px) rotate(5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@media (max-width: 768px) {
+  .hero-character-img {
+    height: 330px;
+    max-height: 330px;
+    min-height: auto;
+    transform: scale(1);
+    animation: none; /* stop float on mobile */
+  }
+
+  .hero-character-wrapper::after {
+    height: 90px;
+  }
+
+  .float-el { 
+    display: none; 
+  }
+}
+
+/* ==================================================
+   GOLDEN ROTATING EARTH GLOBE (HOVERING ON HAND)
+================================================== */
+
+.golden-globe-container {
+  position: absolute;
+  left: 5%;
+  top: 36%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.golden-globe-glow {
+  filter: drop-shadow(0 0 25px rgba(255, 190, 0, 0.9)) drop-shadow(0 0 50px rgba(255, 120, 0, 0.6));
+}
+
+/* Continuous True 3D Axial Earth Rotation */
+@keyframes earthRotateMap {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.earth-map-spin {
+  animation: earthRotateMap 10s linear infinite;
+  will-change: transform;
+}
+
+.earth-axis-tilt {
+  transform: rotate(23.5deg);
+}
+
+.globe-spin-fast {
+  animation: spin 12s linear infinite;
+  transform-origin: center;
+}
+
+.globe-spin-reverse {
+  animation: spin 18s linear infinite reverse;
+  transform-origin: center;
+}
+
+@media (max-width: 768px) {
+  .golden-globe-container {
+    left: 2%;
+    top: 36%;
+    transform: scale(0.68);
+  }
+}
+
