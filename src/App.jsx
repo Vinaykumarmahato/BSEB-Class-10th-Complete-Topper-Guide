@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { BookOpen, Book, Calculator, TestTube, Globe, Languages, Menu, X, Check, XCircle, Clock, Trophy, Map, Brain, Award, PlayCircle, FileText, Download, ExternalLink, Video, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -370,10 +371,11 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       <div 
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto"
+        className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+        style={{ zIndex: 999999 }}
         onClick={onClose}
       >
         <motion.div
@@ -381,8 +383,8 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[82vh] overflow-hidden flex flex-col border-t-8 my-auto relative z-[10000]"
-          style={{ borderColor: color }}
+          className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[82vh] overflow-hidden flex flex-col border-t-8 my-auto relative"
+          style={{ borderColor: color, zIndex: 1000000 }}
         >
           {/* Modal Header */}
           <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/80">
@@ -472,7 +474,8 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 
