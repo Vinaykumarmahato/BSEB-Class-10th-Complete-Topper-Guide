@@ -357,45 +357,60 @@ const AlertBanner = () => (
 );
 
 const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) => {
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div 
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto"
+        onClick={onClose}
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col border-t-8"
+          exit={{ opacity: 0, scale: 0.92, y: 20 }}
+          onClick={(e) => e.stopPropagation()}
+          className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[82vh] overflow-hidden flex flex-col border-t-8 my-auto relative z-[10000]"
           style={{ borderColor: color }}
         >
           {/* Modal Header */}
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+          <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/80">
             <div className="flex items-center gap-3">
               <div 
-                className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-md"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0"
                 style={{ backgroundColor: color }}
               >
-                {type === 'video' ? <Video size={24} /> : <FileText size={24} />}
+                {type === 'video' ? <Video size={22} /> : <FileText size={22} />}
               </div>
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block mb-1" style={{ backgroundColor: `${color}15`, color }}>
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block mb-1" style={{ backgroundColor: `${color}15`, color }}>
                   {type === 'video' ? '🎥 Video Lectures' : '📄 Topper Notes & PDFs'}
                 </span>
-                <h3 className="text-xl font-bold text-gray-900">{subjectTitle}</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{subjectTitle}</h3>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="w-10 h-10 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
           </div>
 
           {/* Modal Content / List */}
-          <div className="p-6 overflow-y-auto space-y-4 flex-1">
-            <p className="text-sm text-gray-600 mb-2">
+          <div className="p-4 sm:p-6 overflow-y-auto space-y-3 sm:space-y-4 flex-1">
+            <p className="text-xs sm:text-sm text-gray-600 mb-1 font-medium">
               {type === 'video' 
                 ? 'BSEB Class 10th के लिए Best Curated One-Shot Video Lectures:' 
                 : 'BSEB Class 10th Topper Handwritten Notes & Formula Sheets:'}
@@ -404,10 +419,10 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
             {items && items.map((item, idx) => (
               <div 
                 key={idx} 
-                className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                className="p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-gray-100 group-hover:bg-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs shrink-0 mt-0.5">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gray-100 group-hover:bg-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs shrink-0 mt-0.5">
                     {idx + 1}
                   </div>
                   <div>
@@ -415,7 +430,7 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
                       {item.title}
                     </h4>
                     <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
-                    <span className="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="inline-block mt-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
                       {item.badge}
                     </span>
                   </div>
@@ -430,12 +445,12 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
                 >
                   {type === 'video' ? (
                     <>
-                      <PlayCircle size={16} />
+                      <PlayCircle size={15} />
                       <span>Watch Lecture</span>
                     </>
                   ) : (
                     <>
-                      <Download size={16} />
+                      <Download size={15} />
                       <span>Download PDF</span>
                     </>
                   )}
@@ -446,13 +461,13 @@ const ResourceModal = ({ isOpen, onClose, type, subjectTitle, color, items }) =>
           </div>
 
           {/* Modal Footer */}
-          <div className="p-4 border-t border-gray-100 bg-gray-50 text-center flex items-center justify-between px-6">
+          <div className="p-3.5 sm:p-4 border-t border-gray-100 bg-gray-50 text-center flex items-center justify-between px-4 sm:px-6">
             <span className="text-xs text-gray-500 font-medium">BSEB 2026 Topper Study Material 🎯</span>
             <button
               onClick={onClose}
               className="text-xs font-bold text-gray-600 hover:text-gray-900 cursor-pointer"
             >
-              बंद करें
+              बंद करें ✖
             </button>
           </div>
         </motion.div>
